@@ -59,7 +59,12 @@ public partial class MeshLodDto<TVertex>
         if (lod.ColorVertexBuffer is { Data.Length: > 0 })
         {
             vertexColors = new FColor[vertices.Length]; // we don't need colors that don't belong to any vertex
-            Array.Copy(lod.ColorVertexBuffer.Data, vertexColors, vertexColors.Length);
+            var colorCount = Math.Min(lod.ColorVertexBuffer.Data.Length, vertexColors.Length);
+            Array.Copy(lod.ColorVertexBuffer.Data, vertexColors, colorCount);
+            if (colorCount < vertexColors.Length)
+            {
+                Array.Fill(vertexColors, new FColor(byte.MaxValue), colorCount, vertexColors.Length - colorCount);
+            }
         }
         else if (bUseVerticesFromSections)
         {
